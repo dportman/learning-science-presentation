@@ -18,9 +18,10 @@ A 20-slide talk on the science of learning for engineers and data scientists —
 The PDF is a paginated print export of `index.html`, generated with headless Chrome:
 
 ```bash
-google-chrome --headless=new --disable-gpu --no-pdf-header-footer \
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --headless=new --disable-gpu --window-size=1280,720 --no-pdf-header-footer \
   --print-to-pdf="Human-Learning-Danny-Portman.pdf" \
-  --paperWidth=13.33 --paperHeight=7.5 --no-margins \
+  --paperWidth=13.3333 --paperHeight=7.5 --no-margins \
   "file://$(pwd)/index.html"
 ```
 

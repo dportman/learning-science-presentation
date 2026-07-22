@@ -221,22 +221,84 @@
 
   @media print {
     @page { size: 1280px 720px; margin: 0; }
-    html, body { overflow: visible; height: auto; background: var(--bg); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .progress, footer.bar-ui { display: none !important; }
-    .deck { position: static; height: auto; width: auto; }
+    html, body {
+      overflow: visible;
+      height: auto;
+      width: 1280px;
+      background: var(--bg);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .progress, footer.bar-ui, .footnote { display: none !important; }
+    .deck { position: static; height: auto; width: 1280px; }
     .slide {
       position: relative !important;
       display: flex !important;
+      flex-direction: column;
+      justify-content: center;
       width: 1280px;
       height: 720px;
+      min-height: 720px;
+      max-height: 720px;
+      padding: 36px 56px 32px;
       page-break-after: always;
       break-after: page;
+      page-break-inside: avoid;
+      break-inside: avoid;
       animation: none !important;
       opacity: 1 !important;
       transform: none !important;
       overflow: hidden;
+      box-sizing: border-box;
     }
     .slide:last-of-type { page-break-after: auto; break-after: auto; }
+
+    /* Force desktop layouts — mobile breakpoint must not apply in print */
+    .split, .split.chart-right {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 24px !important;
+      align-items: center;
+    }
+    .cards { grid-template-columns: repeat(2, 1fr) !important; gap: 14px !important; margin-top: 4px !important; }
+    .cards.three { grid-template-columns: repeat(3, 1fr) !important; }
+    .bar { grid-template-columns: 210px 1fr !important; }
+    .refs { columns: 2 !important; column-gap: 36px !important; }
+    .quiz-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
+
+    /* Fixed typography — clamp/vw units misbehave in headless print */
+    .series-ribbon { position: static !important; margin-bottom: 4px; font-size: 11px !important; }
+    .kicker { font-size: 12px !important; margin-bottom: 10px !important; }
+    h1 { font-size: 56px !important; margin-bottom: 14px !important; }
+    h2 { font-size: 34px !important; margin-bottom: 14px !important; }
+    .lead { font-size: 20px !important; }
+    .byline { font-size: 17px !important; margin-top: 20px !important; }
+    ul.points { gap: 10px !important; }
+    ul.points li { font-size: 15px !important; padding-left: 30px !important; }
+    ul.points li::before { width: 12px; height: 12px; }
+    .cite { font-size: 10.5px !important; margin-top: 10px !important; }
+    .card { padding: 14px 16px !important; box-shadow: none; }
+    .card h3 { font-size: 17px !important; margin: 6px 0 !important; }
+    .card p { font-size: 12.5px !important; }
+    .card .num { font-size: 10px !important; }
+    .card .tag { font-size: 10px !important; margin-top: 8px !important; padding: 3px 8px !important; }
+    .quote { font-size: 34px !important; }
+    .attrib { font-size: 14px !important; margin-top: 16px !important; }
+    .pill { font-size: 13px !important; padding: 8px 14px !important; }
+    .steps { gap: 8px !important; }
+    .steps .step { padding: 10px 12px !important; gap: 12px !important; }
+    .steps .step h3 { font-size: 15px !important; }
+    .steps .step p { font-size: 12.5px !important; }
+    .qcard { padding: 12px 14px !important; box-shadow: none; }
+    .qcard .q { font-size: 13px !important; }
+    .answer { font-size: 12px !important; margin-top: 8px !important; }
+    figure.fig { padding: 12px 14px 10px !important; box-shadow: none; }
+    .fig-title { font-size: 13px !important; margin-bottom: 4px !important; }
+    figure.fig figcaption { font-size: 10px !important; margin-top: 6px !important; }
+    .barwrap { gap: 10px !important; }
+    .bar .label { font-size: 14px !important; }
+    .refs p { font-size: 11px !important; margin-bottom: 8px !important; }
+
     .reveal-btn { display: none !important; }
     .answer { display: block !important; }
   }
