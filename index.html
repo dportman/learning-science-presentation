@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Science of Learning &middot; Human Learning Series</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --bg-2: #131a2e;
+    --panel: #1a2238;
+    --ink: #eef2ff;
+    --muted: #9aa8c7;
+    --accent: #6ea8fe;
+    --accent-2: #7ef0c4;
+    --warn: #ff8fab;
+    --gold: #ffd27a;
+    --line: rgba(255, 255, 255, 0.08);
+    --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    --radius: 20px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: radial-gradient(1200px 800px at 15% -10%, #1c2748 0%, transparent 55%),
+                radial-gradient(1000px 700px at 110% 120%, #10243a 0%, transparent 55%),
+                var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .deck { position: relative; height: 100vh; width: 100vw; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5.5vh 8vw;
+    animation: fade 0.5s ease both;
+  }
+  .slide.active { display: flex; }
+
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .series-ribbon {
+    position: absolute; top: 4.5vh; left: 8vw;
+    display: flex; align-items: center; gap: 10px;
+    text-transform: uppercase; letter-spacing: 0.24em;
+    font-size: clamp(10px, 1vw, 13px); color: var(--accent-2); font-weight: 700;
+  }
+  .series-ribbon .dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+
+  .kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.28em;
+    font-size: clamp(11px, 1.1vw, 15px);
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 6vw, 84px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    margin-bottom: 18px;
+  }
+
+  h2 {
+    font-size: clamp(24px, 3.7vw, 48px);
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    margin-bottom: 20px;
+  }
+
+  h2 .em { color: var(--accent-2); }
+  h1 .em { color: var(--accent-2); }
+  .warn { color: var(--warn); }
+  .gold { color: var(--gold); }
+
+  .lead {
+    font-size: clamp(16px, 2vw, 27px);
+    color: var(--muted);
+    max-width: 60ch;
+    line-height: 1.5;
+  }
+
+  .byline { margin-top: 30px; font-size: clamp(15px, 1.6vw, 21px); color: #cbd6f2; }
+  .byline b { color: #fff; }
+
+  ul.points { list-style: none; display: grid; gap: 14px; max-width: 66ch; }
+  ul.points li {
+    font-size: clamp(15px, 1.75vw, 23px);
+    line-height: 1.4;
+    padding-left: 38px;
+    position: relative;
+    color: #dbe4fb;
+  }
+  ul.points li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0.5em;
+    width: 15px; height: 15px;
+    border-radius: 5px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  }
+  ul.points li b { color: #fff; }
+  ul.points li span { color: var(--muted); }
+
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 1050px; margin-top: 6px; }
+  .cards.three { grid-template-columns: repeat(3, 1fr); }
+  .card {
+    background: linear-gradient(180deg, var(--panel), var(--bg-2));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  .card .num { font-size: 12px; letter-spacing: 0.2em; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+  .card h3 { font-size: clamp(18px, 2vw, 25px); margin: 9px 0 9px; letter-spacing: -0.01em; }
+  .card p { color: var(--muted); font-size: clamp(13px, 1.4vw, 17px); line-height: 1.4; }
+  .card .tag { display: inline-block; margin-top: 12px; font-size: 12px; color: var(--accent-2); border: 1px solid rgba(126,240,196,0.35); padding: 4px 10px; border-radius: 999px; }
+
+  .split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: center; }
+  .split.chart-right { grid-template-columns: 1fr 1fr; }
+
+  .barwrap { display: grid; gap: 16px; max-width: 640px; }
+  .bar { display: grid; grid-template-columns: 210px 1fr; align-items: center; gap: 18px; }
+  .bar .label { font-size: clamp(13px, 1.4vw, 18px); color: #dbe4fb; }
+  .bar .track { height: 24px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+  .bar .fill { height: 100%; border-radius: 999px; display: flex; align-items: center; justify-content: flex-end; padding-right: 12px; font-size: 12px; font-weight: 700; color: #04121f; }
+  .fill.lo { background: linear-gradient(90deg, #55617f, #7a88ab); }
+  .fill.mid { background: linear-gradient(90deg, #6ea8fe, #8ec6ff); }
+  .fill.hi { background: linear-gradient(90deg, #7ef0c4, #4fd6a5); }
+
+  .quote { font-size: clamp(22px, 3.2vw, 44px); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; max-width: 22ch; }
+  .quote .em { color: var(--accent-2); }
+  .attrib { margin-top: 24px; color: var(--muted); font-size: clamp(14px, 1.4vw, 18px); max-width: 62ch; }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 6px; }
+  .pill { border: 1px solid var(--line); background: var(--panel); padding: 11px 17px; border-radius: 999px; font-size: clamp(13px,1.4vw,18px); }
+
+  .steps { display: grid; gap: 12px; max-width: 74ch; }
+  .steps .step { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: start; background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .steps .step .n { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04121f; font-size: 18px; }
+  .steps .step h3 { font-size: clamp(15px, 1.7vw, 21px); margin-bottom: 3px; }
+  .steps .step p { color: var(--muted); font-size: clamp(13px, 1.4vw, 16px); line-height: 1.35; }
+
+  /* chart / figure styling */
+  figure.fig { margin: 0; background: linear-gradient(180deg, var(--panel), var(--bg-2)); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px 14px; box-shadow: var(--shadow); }
+  figure.fig svg { width: 100%; height: auto; display: block; }
+  figure.fig figcaption { margin-top: 10px; font-size: clamp(11px, 1.15vw, 14px); color: var(--muted); line-height: 1.35; }
+  figure.fig figcaption b { color: #cbd6f2; }
+  .fig-title { font-size: clamp(14px, 1.5vw, 18px); font-weight: 700; margin-bottom: 6px; color: #eaf0ff; }
+  .axis { stroke: rgba(255,255,255,0.18); stroke-width: 1.5; }
+  .grid { stroke: rgba(255,255,255,0.07); stroke-width: 1; }
+  .tick { fill: var(--muted); font-size: 12px; font-family: var(--font); }
+  .axlabel { fill: #aeb9d6; font-size: 12.5px; font-weight: 600; font-family: var(--font); }
+  .series-label { font-size: 12.5px; font-weight: 700; font-family: var(--font); }
+  .dot-pt { stroke: #0b1020; stroke-width: 2; }
+
+  .cite {
+    margin-top: 16px;
+    font-size: clamp(11px, 1.15vw, 15px);
+    color: #7c88a8;
+    border-left: 3px solid var(--accent);
+    padding-left: 12px;
+    max-width: 70ch;
+    line-height: 1.4;
+  }
+  .cite b { color: #aeb9d6; font-weight: 600; }
+
+  footer.bar-ui {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 22px; font-size: 13px; color: var(--muted);
+    pointer-events: none;
+  }
+  .progress { position: fixed; top: 0; left: 0; height: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.35s ease; z-index: 10; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #cbd6f2; }
+  .brand .dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  .nav-hint { pointer-events: auto; }
+
+  .center { align-items: center; text-align: center; }
+  .center .lead { margin: 0 auto; }
+  .footnote { margin-top: 22px; font-size: clamp(12px,1.2vw,15px); color: #6d7ba0; max-width: 72ch; }
+
+  .quiz-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; max-width: 1080px; margin-top: 4px; }
+  .qcard { background: linear-gradient(180deg, var(--panel), var(--bg-2)); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .qcard .q { font-size: clamp(15px, 1.6vw, 20px); font-weight: 700; line-height: 1.35; color: #eef2ff; }
+  .qcard .q .qn { color: var(--accent); margin-right: 8px; }
+  .reveal-btn { margin-top: 12px; font: inherit; font-size: clamp(12px, 1.3vw, 15px); font-weight: 700; color: #04121f; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border: none; border-radius: 999px; padding: 8px 16px; cursor: pointer; transition: transform 0.15s ease, opacity 0.15s ease; }
+  .reveal-btn:hover { transform: translateY(-1px); }
+  .reveal-btn:active { transform: translateY(0); }
+  .answer { margin-top: 12px; font-size: clamp(13px, 1.4vw, 17px); line-height: 1.4; color: var(--accent-2); border-left: 3px solid var(--accent-2); padding-left: 12px; display: none; }
+  .answer b { color: #eef2ff; }
+  .qcard.revealed .answer { display: block; animation: fade 0.3s ease both; }
+  .qcard.revealed .reveal-btn { opacity: 0.45; }
+
+  .refs { columns: 2; column-gap: 44px; max-width: 1100px; margin-top: 6px; }
+  .refs p { break-inside: avoid; margin-bottom: 12px; font-size: clamp(12px, 1.25vw, 15.5px); color: #c3cde8; line-height: 1.4; padding-left: 16px; text-indent: -16px; }
+  .refs p b { color: #fff; }
+
+  @media (max-width: 820px) {
+    .cards, .cards.three, .split, .split.chart-right { grid-template-columns: 1fr; }
+    .bar { grid-template-columns: 120px 1fr; }
+    .refs { columns: 1; }
+  }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { overflow: visible; height: auto; background: var(--bg); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .progress, footer.bar-ui { display: none !important; }
+    .deck { position: static; height: auto; width: auto; }
+    .slide {
+      position: relative !important;
+      display: flex !important;
+      width: 1280px;
+      height: 720px;
+      page-break-after: always;
+      break-after: page;
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      overflow: hidden;
+    }
+    .slide:last-of-type { page-break-after: auto; break-after: auto; }
+    .reveal-btn { display: none !important; }
+    .answer { display: block !important; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+  <!-- 1 -->
+  <section class="slide active center">
+    <div class="kicker">Human Learning</div>
+    <h1>The Science of <span class="em">Learning</span></h1>
+    <p class="lead">For people who never stop learning. How our brains actually acquire knowledge &mdash; and why the way most engineers and data scientists pick up new tools, papers, and tech is quietly working against us.</p>
+    <p class="byline">Presented by <b>Danny Portman</b></p>
+    <p class="footnote">Use &larr; / &rarr; or Space to navigate &middot; Press F for fullscreen</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">The Problem</div>
+    <h2>We learn the way that <span class="warn">feels</span> productive</h2>
+    <ul class="points">
+      <li><b>Skimming docs, re-watching conference talks, highlighting papers</b> <span>feels smooth and easy &mdash; so we assume it works.</span></li>
+      <li>That smoothness is the <b>"illusion of fluency."</b> <span>Recognizing a concept in a blog post is not the same as being able to apply it in code.</span></li>
+      <li>In a large review, the most <b>popular techniques (rereading, highlighting) scored "low utility."</b></li>
+      <li>Your degree taught you a field; it didn't teach you <b>how to keep learning efficiently</b> for the next 30 years.</li>
+    </ul>
+    <p class="cite"><b>Dunlosky, Rawson, Marsh, Nathan &amp; Willingham (2013).</b> Improving Students' Learning With Effective Techniques. <i>Psychological Science in the Public Interest, 14</i>(1), 4&ndash;58.</p>
+  </section>
+
+  <!-- feeling vs learning -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">The Illusion, Measured</div>
+    <h2>The <span class="warn">feeling</span> of learning runs opposite to <span class="em">actual</span> learning</h2>
+    <div class="split chart-right">
+      <div>
+        <ul class="points">
+          <li>Harvard taught <b>identical physics content</b> as active problem-solving vs. a polished lecture, students randomized.</li>
+          <li>The active group <b>scored higher on the test (+0.46 SD)</b> but <b>felt they learned less (&minus;0.56 SD).</b></li>
+          <li>They mistook the <b>effort of thinking</b> for poor learning &mdash; the same trap that makes a slick conference talk <em>feel</em> like mastery.</li>
+        </ul>
+        <p class="cite"><b>Deslauriers, McCarty, Miller, Callaghan &amp; Kestin (2019).</b> Measuring actual learning versus feeling of learning&hellip; <i>PNAS, 116</i>(39), 19251&ndash;19257.</p>
+      </div>
+      <figure class="fig">
+        <div class="fig-title">Active learning vs. lecture: effect sizes</div>
+        <svg viewBox="0 0 520 300" role="img" aria-label="Diverging bar chart: active learning raised test scores but lowered the feeling of learning">
+          <line class="grid" x1="70" y1="72"  x2="490" y2="72"/>
+          <line class="grid" x1="70" y1="111" x2="490" y2="111"/>
+          <line class="grid" x1="70" y1="189" x2="490" y2="189"/>
+          <line class="grid" x1="70" y1="228" x2="490" y2="228"/>
+          <line class="axis" x1="70" y1="150" x2="490" y2="150"/>
+          <text class="tick" x="60" y="76"  text-anchor="end">+0.5</text>
+          <text class="tick" x="60" y="154" text-anchor="end">0</text>
+          <text class="tick" x="60" y="232" text-anchor="end">&minus;0.5</text>
+          <text class="axlabel" transform="translate(24,205) rotate(-90)">Effect vs. lecture (SD)</text>
+          <rect x="150" y="78" width="90" height="72" rx="5" fill="#7ef0c4"/>
+          <text class="tick" x="195" y="70" text-anchor="middle" fill="#c3cde8">+0.46</text>
+          <text class="series-label" x="195" y="170" text-anchor="middle" fill="#aeb9d6">Test score</text>
+          <rect x="320" y="150" width="90" height="87" rx="5" fill="#ff8fab"/>
+          <text class="tick" x="365" y="253" text-anchor="middle" fill="#c3cde8">&minus;0.56</text>
+          <text class="series-label" x="365" y="142" text-anchor="middle" fill="#aeb9d6">Feeling of learning</text>
+        </svg>
+        <figcaption>Recreated from reported effect sizes in <b>Deslauriers et al. (2019).</b> Actual and perceived learning were <b>anticorrelated.</b></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- reading inefficient -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">Key Insight</div>
+    <h2>Reading text is an <span class="warn">inefficient</span> way to learn</h2>
+    <div class="split">
+      <ul class="points">
+        <li><b>Reading is passive.</b> <span>A tutorial or paper flows in, but the brain isn't forced to do the work that builds memory.</span></li>
+        <li><b>Fluency &ne; mastery.</b> <span>You nod along to the docs, then stare at a blank editor when it's time to actually write it.</span></li>
+        <li><b>Retrieval beats elaborate studying.</b> <span>People who practiced recall out-performed those who reread or built concept maps &mdash; even though they predicted the opposite.</span></li>
+      </ul>
+      <div class="card">
+        <div class="num">Rule of thumb</div>
+        <h3>Input is cheap.<br/>Output is where learning happens.</h3>
+        <p>If you finished the docs (or a paper) and can't explain it from memory, you haven't learned it yet &mdash; you've just visited it.</p>
+        <span class="tag">Build it, don't re-read it</span>
+      </div>
+    </div>
+    <p class="cite"><b>Karpicke &amp; Blunt (2011).</b> Retrieval Practice Produces More Learning Than Elaborative Studying With Concept Mapping. <i>Science, 331</i>(6018), 772&ndash;775.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">Evidence</div>
+    <h2>Not all study methods are created equal</h2>
+    <p class="lead" style="margin-bottom:26px;">Utility ratings for durable, transferable learning.</p>
+    <div class="barwrap">
+      <div class="bar"><div class="label">Rereading</div><div class="track"><div class="fill lo" style="width:22%;">Low</div></div></div>
+      <div class="bar"><div class="label">Highlighting</div><div class="track"><div class="fill lo" style="width:26%;">Low</div></div></div>
+      <div class="bar"><div class="label">Self-explanation</div><div class="track"><div class="fill mid" style="width:55%;">Moderate</div></div></div>
+      <div class="bar"><div class="label">Spaced practice</div><div class="track"><div class="fill hi" style="width:90%;">High</div></div></div>
+      <div class="bar"><div class="label">Retrieval / self-testing</div><div class="track"><div class="fill hi" style="width:96%;">High</div></div></div>
+    </div>
+    <p class="cite"><b>Dunlosky et al. (2013),</b> <i>Psychological Science in the Public Interest.</i> Retrieval practice and distributed (spaced) practice received the only "high utility" ratings among 10 techniques reviewed.</p>
+  </section>
+
+  <!-- metacognition -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">The Metacognition Trap</div>
+    <h2>You're a <span class="warn">poor judge</span> of what you'll remember</h2>
+    <div class="split chart-right">
+      <div>
+        <ul class="points">
+          <li>Students studied a science text four ways. One week later, <b>retrieval practice won by ~50%</b> &mdash; 67% vs 45% for concept mapping.</li>
+          <li>Yet they <b>predicted the opposite:</b> they expected rereading to win and retrieval to be worst.</li>
+          <li>Lesson: <b>don't choose methods by how confident they make you feel.</b> Feelings are miscalibrated &mdash; measure with a test.</li>
+        </ul>
+        <p class="cite"><b>Karpicke &amp; Blunt (2011),</b> <i>Science, 331,</i> 772&ndash;775. Scores are final-test proportions one week later (Exp. 1).</p>
+      </div>
+      <figure class="fig">
+        <div class="fig-title">Final test one week later, by method</div>
+        <svg viewBox="0 0 520 300" role="img" aria-label="Bar chart of final test scores one week later by study method">
+          <line class="grid" x1="80" y1="197.5" x2="500" y2="197.5"/>
+          <line class="grid" x1="80" y1="145"   x2="500" y2="145"/>
+          <line class="grid" x1="80" y1="92.5"  x2="500" y2="92.5"/>
+          <line class="axis" x1="80" y1="40" x2="80" y2="250"/>
+          <line class="axis" x1="80" y1="250" x2="500" y2="250"/>
+          <text class="tick" x="70" y="254" text-anchor="end">0</text>
+          <text class="tick" x="70" y="201" text-anchor="end">25</text>
+          <text class="tick" x="70" y="149" text-anchor="end">50</text>
+          <text class="tick" x="70" y="96"  text-anchor="end">75</text>
+          <text class="axlabel" transform="translate(30,185) rotate(-90)">% correct (1 wk)</text>
+          <rect x="110" y="193" width="64" height="57"  rx="5" fill="#7a88ab"/>
+          <text class="tick" x="142" y="186" text-anchor="middle" fill="#c3cde8">27%</text>
+          <rect x="205" y="147" width="64" height="103" rx="5" fill="#7a88ab"/>
+          <text class="tick" x="237" y="140" text-anchor="middle" fill="#c3cde8">49%</text>
+          <rect x="300" y="155" width="64" height="95"  rx="5" fill="#7a88ab"/>
+          <text class="tick" x="332" y="148" text-anchor="middle" fill="#c3cde8">45%</text>
+          <rect x="395" y="109" width="64" height="141" rx="5" fill="#7ef0c4"/>
+          <text class="tick" x="427" y="102" text-anchor="middle" fill="#c3cde8">67%</text>
+          <text class="tick" x="142" y="268" text-anchor="middle">Read once</text>
+          <text class="tick" x="237" y="268" text-anchor="middle">Reread &times;2</text>
+          <text class="tick" x="332" y="268" text-anchor="middle">Concept map</text>
+          <text class="tick" x="427" y="268" text-anchor="middle" fill="#7ef0c4">Retrieval</text>
+        </svg>
+        <figcaption>Recreated from <b>Karpicke &amp; Blunt (2011).</b> The method students rated <em>worst</em> produced the <em>best</em> retention.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">Method 1 &mdash; The Big One</div>
+    <h2>Active Recall <span class="em">(Retrieval Practice)</span></h2>
+    <div class="split chart-right">
+      <div>
+        <ul class="points">
+          <li><b>Close the tab and try to reproduce it.</b> <span>Re-derive the algorithm, recall the API, or whiteboard the architecture from memory.</span></li>
+          <li>Note the <b>crossover:</b> restudying wins after 5 minutes, but self-testing <b>wins after a week</b> &mdash; which is what matters on the job.</li>
+          <li>Getting it wrong &mdash; then correcting &mdash; is <b>productive</b>, not a failure.</li>
+        </ul>
+        <p class="cite"><b>Roediger &amp; Karpicke (2006).</b> Test-Enhanced Learning. <i>Psychological Science, 17</i>(3), 249&ndash;255.</p>
+      </div>
+      <figure class="fig">
+        <div class="fig-title">The testing effect: study vs. test</div>
+        <svg viewBox="0 0 520 300" role="img" aria-label="Line chart of final recall for repeated study versus repeated testing at 5 minutes and 1 week">
+          <!-- gridlines -->
+          <line class="grid" x1="70" y1="60"  x2="490" y2="60"/>
+          <line class="grid" x1="70" y1="110" x2="490" y2="110"/>
+          <line class="grid" x1="70" y1="160" x2="490" y2="160"/>
+          <line class="grid" x1="70" y1="210" x2="490" y2="210"/>
+          <!-- axes -->
+          <line class="axis" x1="70" y1="30" x2="70" y2="260"/>
+          <line class="axis" x1="70" y1="260" x2="490" y2="260"/>
+          <!-- y ticks -->
+          <text class="tick" x="60" y="264" text-anchor="end">0</text>
+          <text class="tick" x="60" y="214" text-anchor="end">.25</text>
+          <text class="tick" x="60" y="164" text-anchor="end">.50</text>
+          <text class="tick" x="60" y="114" text-anchor="end">.75</text>
+          <text class="tick" x="60" y="64"  text-anchor="end">1.0</text>
+          <text class="axlabel" transform="translate(22,190) rotate(-90)">Proportion recalled</text>
+          <!-- x ticks (5 min at x=170, 1 week at x=410) -->
+          <text class="tick" x="170" y="280" text-anchor="middle">5 minutes</text>
+          <text class="tick" x="410" y="280" text-anchor="middle">1 week</text>
+          <!-- STTT (repeated testing): 0.71 -> 0.61 ; y=260-val*200 -->
+          <polyline points="170,118 410,138" fill="none" stroke="#7ef0c4" stroke-width="3.5"/>
+          <circle class="dot-pt" cx="170" cy="118" r="6" fill="#7ef0c4"/>
+          <circle class="dot-pt" cx="410" cy="138" r="6" fill="#7ef0c4"/>
+          <!-- SSSS (repeated study): 0.83 -> 0.40 -->
+          <polyline points="170,94 410,180" fill="none" stroke="#ff8fab" stroke-width="3.5"/>
+          <circle class="dot-pt" cx="170" cy="94" r="6" fill="#ff8fab"/>
+          <circle class="dot-pt" cx="410" cy="180" r="6" fill="#ff8fab"/>
+          <!-- labels -->
+          <text class="series-label" x="196" y="86" fill="#ff8fab">Study &times;4</text>
+          <text class="series-label" x="416" y="132" fill="#7ef0c4">Test &times;3</text>
+        </svg>
+        <figcaption>Recreated from reported means in <b>Roediger &amp; Karpicke (2006), Exp. 2.</b> Testing produces worse short-term but far better long-term retention.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">Method 2</div>
+    <h2>Spaced Repetition <span class="em">(the spacing effect)</span></h2>
+    <div class="split chart-right">
+      <div>
+        <ul class="points">
+          <li><b>Memory decays predictably</b> &mdash; Ebbinghaus mapped the "forgetting curve" in 1885.</li>
+          <li><b>Each spaced review resets and flattens the curve,</b> <span>so you forget more slowly each time.</span></li>
+          <li>Same total time, <b>dramatically better retention</b> than cramming.</li>
+        </ul>
+        <p class="cite"><b>Ebbinghaus (1885);</b> meta-analysis: <b>Cepeda, Pashler, Vul, Wixted &amp; Rohrer (2006),</b> <i>Psychological Bulletin, 132</i>(3), 354&ndash;380.</p>
+      </div>
+      <figure class="fig">
+        <div class="fig-title">Forgetting curve, with &amp; without spaced review</div>
+        <svg viewBox="0 0 520 300" role="img" aria-label="Forgetting curves showing decay and the flattening effect of spaced reviews">
+          <line class="axis" x1="60" y1="30" x2="60" y2="250"/>
+          <line class="axis" x1="60" y1="250" x2="500" y2="250"/>
+          <text class="axlabel" transform="translate(20,180) rotate(-90)">Retention</text>
+          <text class="tick" x="280" y="278" text-anchor="middle">Time &rarr;</text>
+          <!-- single decay (no review): steep exponential from (60,50) -->
+          <path d="M60,50 C110,150 170,210 260,232 C340,246 430,249 500,250" fill="none" stroke="#ff8fab" stroke-width="3" stroke-dasharray="7 6"/>
+          <text class="series-label" x="250" y="228" fill="#ff8fab">no review</text>
+          <!-- spaced reviews: sawtooth, each decay flatter -->
+          <!-- decay 1 -->
+          <path d="M60,50 C95,120 140,150 170,158" fill="none" stroke="#7ef0c4" stroke-width="3"/>
+          <!-- review 1 jump up -->
+          <line class="grid" x1="170" y1="158" x2="170" y2="55" stroke="rgba(126,240,196,0.35)"/>
+          <path d="M170,55 C215,105 270,128 300,132" fill="none" stroke="#7ef0c4" stroke-width="3"/>
+          <line class="grid" x1="300" y1="132" x2="300" y2="52" stroke="rgba(126,240,196,0.35)"/>
+          <path d="M300,52 C355,88 430,102 490,105" fill="none" stroke="#7ef0c4" stroke-width="3"/>
+          <!-- review markers -->
+          <circle cx="170" cy="55" r="5" fill="#7ef0c4" class="dot-pt"/>
+          <circle cx="300" cy="52" r="5" fill="#7ef0c4" class="dot-pt"/>
+          <text class="tick" x="170" y="48" text-anchor="middle" fill="#7ef0c4">review</text>
+          <text class="tick" x="300" y="44" text-anchor="middle" fill="#7ef0c4">review</text>
+          <text class="series-label" x="405" y="98" fill="#7ef0c4">spaced</text>
+        </svg>
+        <figcaption>Schematic recreation of the Ebbinghaus forgetting curve. Each spaced retrieval raises retention and slows the next decay.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">Method 3</div>
+    <h2>Interleaving <span class="em">&amp; mixed practice</span></h2>
+    <div class="split chart-right">
+      <div>
+        <ul class="points">
+          <li><b>Mix related problem types</b> &mdash; different algorithms, model families, or data structures &mdash; instead of grinding one in a long block.</li>
+          <li>It feels <b>harder while practicing</b> &mdash; and that's exactly why it wins later.</li>
+          <li>Interleaving trains you to <b>pick the right tool</b>, not just run a known one &mdash; the real skill in messy production work.</li>
+        </ul>
+        <p class="cite"><b>Rohrer &amp; Taylor (2007).</b> The shuffling of mathematics problems improves learning. <i>Instructional Science, 35,</i> 481&ndash;498.</p>
+      </div>
+      <figure class="fig">
+        <div class="fig-title">Blocked vs. interleaved math practice</div>
+        <svg viewBox="0 0 520 300" role="img" aria-label="Grouped bar chart comparing blocked and interleaved practice on practice accuracy and final test accuracy">
+          <line class="grid" x1="70" y1="197.5" x2="500" y2="197.5"/>
+          <line class="grid" x1="70" y1="145"   x2="500" y2="145"/>
+          <line class="grid" x1="70" y1="92.5"  x2="500" y2="92.5"/>
+          <line class="axis" x1="70" y1="30" x2="70" y2="250"/>
+          <line class="axis" x1="70" y1="250" x2="500" y2="250"/>
+          <text class="tick" x="60" y="254" text-anchor="end">0</text>
+          <text class="tick" x="60" y="201" text-anchor="end">25</text>
+          <text class="tick" x="60" y="149" text-anchor="end">50</text>
+          <text class="tick" x="60" y="96"  text-anchor="end">75</text>
+          <text class="tick" x="60" y="44"  text-anchor="end">100</text>
+          <text class="axlabel" transform="translate(24,180) rotate(-90)">% correct</text>
+          <!-- scale: 100% = 210px, baseline y=250; val px = val/100*210 -->
+          <!-- Group A: Practice -->
+          <!-- Blocked practice 89 -> 186.9 -> top 63.1 -->
+          <rect x="120" y="63" width="52" height="187" rx="5" fill="#7a88ab"/>
+          <text class="tick" x="146" y="56" text-anchor="middle" fill="#c3cde8">89%</text>
+          <!-- Mixed practice 60 -> 126 -> top 124 -->
+          <rect x="178" y="124" width="52" height="126" rx="5" fill="#6ea8fe"/>
+          <text class="tick" x="204" y="117" text-anchor="middle" fill="#c3cde8">60%</text>
+          <text class="tick" x="175" y="268" text-anchor="middle">During practice</text>
+          <!-- Group B: Test -->
+          <!-- Blocked test 20 -> 42 -> top 208 -->
+          <rect x="330" y="208" width="52" height="42" rx="5" fill="#7a88ab"/>
+          <text class="tick" x="356" y="201" text-anchor="middle" fill="#c3cde8">20%</text>
+          <!-- Mixed test 63 -> 132.3 -> top 117.7 -->
+          <rect x="388" y="118" width="52" height="132" rx="5" fill="#7ef0c4"/>
+          <text class="tick" x="414" y="111" text-anchor="middle" fill="#c3cde8">63%</text>
+          <text class="tick" x="385" y="268" text-anchor="middle">Test (1 week later)</text>
+          <!-- legend -->
+          <rect x="250" y="20" width="12" height="12" rx="3" fill="#7a88ab"/>
+          <text class="series-label" x="268" y="30" fill="#aeb9d6">Blocked</text>
+          <rect x="345" y="20" width="12" height="12" rx="3" fill="#7ef0c4"/>
+          <text class="series-label" x="363" y="30" fill="#aeb9d6">Interleaved</text>
+        </svg>
+        <figcaption>Recreated from <b>Rohrer &amp; Taylor (2007).</b> Blocking looks better while practicing but collapses on the delayed test; interleaving reverses the result.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- deliberate practice -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">Method 4</div>
+    <h2>Deliberate practice, not just <span class="warn">experience</span></h2>
+    <div class="split chart-right">
+      <div>
+        <ul class="points">
+          <li><b>Hours alone don't make experts.</b> By age 18, elite Berlin violinists had logged far more <b>deliberate practice</b> than good players or future teachers.</li>
+          <li>Deliberate practice = <b>focused work at the edge of your ability, with immediate feedback</b>, repeated on your weak spots.</li>
+          <li>For us: don't ship the same familiar code for a decade &mdash; deliberately take on <b>the thing you can't do yet</b>, and get feedback fast.</li>
+        </ul>
+        <p class="cite"><b>Ericsson, Krampe &amp; Tesch-R&ouml;mer (1993).</b> The role of deliberate practice in the acquisition of expert performance. <i>Psychological Review, 100</i>(3), 363&ndash;406.</p>
+      </div>
+      <figure class="fig">
+        <div class="fig-title">Accumulated solo practice by age 18 (violinists)</div>
+        <svg viewBox="0 0 520 300" role="img" aria-label="Bar chart of accumulated deliberate practice hours by age 18 across three violinist groups">
+          <line class="grid" x1="80" y1="197.5" x2="500" y2="197.5"/>
+          <line class="grid" x1="80" y1="145"   x2="500" y2="145"/>
+          <line class="grid" x1="80" y1="92.5"  x2="500" y2="92.5"/>
+          <line class="grid" x1="80" y1="40"    x2="500" y2="40"/>
+          <line class="axis" x1="80" y1="40" x2="80" y2="250"/>
+          <line class="axis" x1="80" y1="250" x2="500" y2="250"/>
+          <text class="tick" x="70" y="254" text-anchor="end">0</text>
+          <text class="tick" x="70" y="201" text-anchor="end">2k</text>
+          <text class="tick" x="70" y="149" text-anchor="end">4k</text>
+          <text class="tick" x="70" y="96"  text-anchor="end">6k</text>
+          <text class="tick" x="70" y="44"  text-anchor="end">8k</text>
+          <text class="axlabel" transform="translate(28,190) rotate(-90)">Practice hours</text>
+          <rect x="130" y="160" width="80" height="90"  rx="5" fill="#7a88ab"/>
+          <text class="tick" x="170" y="153" text-anchor="middle" fill="#c3cde8">3,420</text>
+          <rect x="250" y="111" width="80" height="139" rx="5" fill="#6ea8fe"/>
+          <text class="tick" x="290" y="104" text-anchor="middle" fill="#c3cde8">5,301</text>
+          <rect x="370" y="55"  width="80" height="195" rx="5" fill="#7ef0c4"/>
+          <text class="tick" x="410" y="48" text-anchor="middle" fill="#c3cde8">7,410</text>
+          <text class="tick" x="170" y="268" text-anchor="middle">Teachers</text>
+          <text class="tick" x="290" y="268" text-anchor="middle">Good</text>
+          <text class="tick" x="410" y="268" text-anchor="middle" fill="#7ef0c4">Best</text>
+        </svg>
+        <figcaption>Recreated from <b>Ericsson et al. (1993), Study 1.</b> Skill tracked accumulated deliberate practice, not raw years playing.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- more techniques -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">More Proven Techniques</div>
+    <h2>Make it <span class="em">meaningful</span> and <span class="em">vivid</span></h2>
+    <div class="cards">
+      <div class="card">
+        <div class="num">Elaboration &middot; Chi et al. (1994)</div>
+        <h3>Ask "why" and "how"</h3>
+        <p>Explain a new technique in your own words and tie it to a system you already know. "This is just a cache with eviction" turns facts into understanding.</p>
+        <span class="tag">Connect new to old</span>
+      </div>
+      <div class="card">
+        <div class="num">Dual Coding &middot; Paivio; Mayer</div>
+        <h3>Words + visuals</h3>
+        <p>Pair the explanation with a diagram &mdash; architecture sketch, data flow, model graph. Two mental channels beat prose alone for retention &amp; transfer.</p>
+        <span class="tag">Draw the system</span>
+      </div>
+      <div class="card">
+        <div class="num">Cognitive load &middot; Sweller (1988)</div>
+        <h3>Don't overload working memory</h3>
+        <p>Working memory holds only a few items. Chunk the problem, cut extraneous detail, and lean on worked examples so effort goes to the new idea.</p>
+        <span class="tag">Simplify the path</span>
+      </div>
+      <div class="card">
+        <div class="num">Teach it &middot; the Feynman technique</div>
+        <h3>Explain it simply</h3>
+        <p>Rubber-duck it, write the design doc, or present at a brown-bag. The moment you get stuck reveals exactly what you don't yet understand.</p>
+        <span class="tag">If you can't explain it, you don't know it</span>
+      </div>
+    </div>
+    <p class="cite"><b>Paivio (1986),</b> Mental Representations &middot; <b>Mayer (2009),</b> Multimedia Learning &middot; <b>Chi, de Leeuw, Chiu &amp; LaVancher (1994),</b> <i>Cognitive Science, 18</i> &middot; <b>Sweller (1988),</b> <i>Cognitive Science, 12.</i></p>
+  </section>
+
+  <!-- note taking -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">A Practical Study</div>
+    <h2>Take notes in your <span class="em">own words</span>, not verbatim</h2>
+    <div class="split chart-right">
+      <div>
+        <ul class="points">
+          <li>Laptop note-takers wrote <b>more words</b> but transcribed <b>verbatim</b> &mdash; and scored <b>worse on conceptual questions</b> than longhand note-takers.</li>
+          <li>Factual recall was a tie; <b>understanding</b> is where reframing in your own words paid off.</li>
+          <li>Pen or keyboard, the win is <b>summarizing, not stenography.</b> Rephrase the talk or paper as you go &mdash; that reframing <em>is</em> the learning.</li>
+        </ul>
+        <p class="cite"><b>Mueller &amp; Oppenheimer (2014).</b> The Pen Is Mightier Than the Keyboard. <i>Psychological Science, 25</i>(6), 1159&ndash;1168.</p>
+      </div>
+      <figure class="fig">
+        <div class="fig-title">Conceptual-question performance</div>
+        <svg viewBox="0 0 520 300" role="img" aria-label="Diverging bars showing longhand note takers outperformed laptop note takers on conceptual questions">
+          <line class="grid" x1="70" y1="94"  x2="490" y2="94"/>
+          <line class="grid" x1="70" y1="206" x2="490" y2="206"/>
+          <line class="axis" x1="70" y1="150" x2="490" y2="150"/>
+          <text class="tick" x="60" y="98"  text-anchor="end">+0.3</text>
+          <text class="tick" x="60" y="154" text-anchor="end">0</text>
+          <text class="tick" x="60" y="210" text-anchor="end">&minus;0.3</text>
+          <text class="axlabel" transform="translate(24,205) rotate(-90)">Conceptual score (z)</text>
+          <rect x="150" y="122" width="90" height="28" rx="5" fill="#7ef0c4"/>
+          <text class="tick" x="195" y="114" text-anchor="middle" fill="#c3cde8">+0.15</text>
+          <text class="series-label" x="195" y="170" text-anchor="middle" fill="#aeb9d6">Longhand</text>
+          <rect x="320" y="150" width="90" height="31" rx="5" fill="#ff8fab"/>
+          <text class="tick" x="365" y="197" text-anchor="middle" fill="#c3cde8">&minus;0.16</text>
+          <text class="series-label" x="365" y="142" text-anchor="middle" fill="#aeb9d6">Laptop</text>
+          <text class="tick" x="280" y="34" text-anchor="middle" fill="#7c88a8">factual recall was a tie &mdash; the gap was in understanding</text>
+        </svg>
+        <figcaption>Recreated from <b>Mueller &amp; Oppenheimer (2014), Study 1</b> (z-scored conceptual performance). Verbatim overlap predicted <em>worse</em> scores.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide center">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">The Unifying Principle</div>
+    <p class="quote">Learning that feels <span class="warn">easy</span> is usually weak. Learning that feels <span class="em">effortful</span> is usually deep.</p>
+    <p class="attrib">This is the idea of <b>"desirable difficulties"</b> &mdash; conditions that slow acquisition but boost long-term retention and transfer. Retrieval, spacing, interleaving, and deliberate practice are all instances of it &mdash; and it's exactly why the active-learning group <em>felt</em> worse while learning more.</p>
+    <p class="cite" style="margin-left:auto;margin-right:auto;text-align:left;"><b>Bjork &amp; Bjork (2011).</b> Making Things Hard on Yourself, But in a Good Way. In <i>Psychology and the Real World.</i></p>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">Putting It Together</div>
+    <h2>A simple learning loop you can start today</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Encounter</h3><p>Skim the docs, paper, or talk once &mdash; briefly. Don't reread. Treat first exposure as a preview, not the main event.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Retrieve</h3><p>Close everything and rebuild it from memory &mdash; write the code, re-derive the equation, sketch the design. This is where learning actually happens.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Check &amp; elaborate</h3><p>Diff against the source, fix gaps, and explain the "why" to a teammate (or rubber duck) with a concrete example.</p></div></div>
+      <div class="step"><div class="n">4</div><div><h3>Space &amp; interleave</h3><p>Schedule a spaced review (notes / Anki), and mix in related problems. Repeat the loop as the gaps shrink.</p></div></div>
+    </div>
+    <p class="cite"><b>Brown, Roediger &amp; McDaniel (2014),</b> <i>Make It Stick: The Science of Successful Learning.</i> Harvard University Press.</p>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">In Practice</div>
+    <h2>What this looks like <span class="em">on the job</span></h2>
+    <div class="cards">
+      <div class="card">
+        <div class="num">New framework / library</div>
+        <h3>Build, don't follow</h3>
+        <p>Do the tutorial once, then rebuild a tiny project from a blank repo without looking. Struggling to import the right thing <em>is</em> the learning.</p>
+        <span class="tag">Retrieval + desirable difficulty</span>
+      </div>
+      <div class="card">
+        <div class="num">Reading a paper</div>
+        <h3>Summarize &amp; re-derive</h3>
+        <p>After each section, close it and state the contribution and method in your own words. Re-derive the key equation or reimplement the core loop.</p>
+        <span class="tag">Retrieval + elaboration</span>
+      </div>
+      <div class="card">
+        <div class="num">Onboarding to a codebase</div>
+        <h3>Draw it &amp; explain it</h3>
+        <p>Sketch the architecture and data flow from memory, then explain a module to a teammate. Your wrong arrows show you what to go read.</p>
+        <span class="tag">Dual coding + Feynman</span>
+      </div>
+      <div class="card">
+        <div class="num">Staying current</div>
+        <h3>Space &amp; interleave</h3>
+        <p>Keep a lightweight review deck (APIs, model trade-offs, SQL patterns). Practice mixed problems, not one topic in a marathon block.</p>
+        <span class="tag">Spacing + interleaving</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- hobbies -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">Beyond Work</div>
+    <h2>The same rules power your <span class="em">hobbies</span></h2>
+    <div class="cards">
+      <div class="card">
+        <div class="num">Learning a language</div>
+        <h3>Recall &amp; space, don't binge</h3>
+        <p>Spaced flashcards (Anki) plus speaking from memory beat passively streaming shows. Short daily reps &gt; a weekend cram.</p>
+        <span class="tag">Retrieval + spacing</span>
+      </div>
+      <div class="card">
+        <div class="num">Reading sci-fi</div>
+        <h3>Elaborate &amp; connect</h3>
+        <p>Pause to predict what happens next, tie the book's ideas to real science, and tell a friend the plot. Explaining it is what makes it stick.</p>
+        <span class="tag">Elaboration + teaching</span>
+      </div>
+      <div class="card">
+        <div class="num">Playing guitar</div>
+        <h3>Deliberate, interleaved reps</h3>
+        <p>Practice slowly at the edge of your ability with honest feedback, and interleave chords, scales, and songs instead of drilling one for an hour.</p>
+        <span class="tag">Deliberate practice + interleaving</span>
+      </div>
+      <div class="card">
+        <div class="num">The common thread</div>
+        <h3>Struggle is the point</h3>
+        <p>The awkward, effortful reps &mdash; a halting conversation, a fumbled riff &mdash; are exactly where growth happens. Comfort is a plateau.</p>
+        <span class="tag">Desirable difficulty</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">Takeaways</div>
+    <h2>What to remember from today</h2>
+    <div class="pill-row">
+      <div class="pill">Reading &ne; learning</div>
+      <div class="pill">Test yourself, don't re-read</div>
+      <div class="pill">Space it, don't cram</div>
+      <div class="pill">Mix it up (interleave)</div>
+      <div class="pill">Explain &amp; connect</div>
+      <div class="pill">Words + visuals</div>
+      <div class="pill">Struggle = signal, not failure</div>
+    </div>
+    <p class="lead" style="margin-top:30px;">Pick <b class="gold">one</b> method and apply it to whatever you're ramping on this sprint &mdash; a framework, a paper, a service. Small change, big compounding return over a career.</p>
+  </section>
+
+  <!-- 13 -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">References</div>
+    <h2>Sources &amp; further reading</h2>
+    <div class="refs">
+      <p><b>Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., &amp; Willingham, D. T. (2013).</b> Improving students' learning with effective learning techniques. <i>Psychological Science in the Public Interest, 14</i>(1), 4&ndash;58.</p>
+      <p><b>Deslauriers, L., McCarty, L. S., Miller, K., Callaghan, K., &amp; Kestin, G. (2019).</b> Measuring actual learning versus feeling of learning in response to being actively engaged in the classroom. <i>PNAS, 116</i>(39), 19251&ndash;19257.</p>
+      <p><b>Roediger, H. L., &amp; Karpicke, J. D. (2006).</b> Test-enhanced learning: Taking memory tests improves long-term retention. <i>Psychological Science, 17</i>(3), 249&ndash;255.</p>
+      <p><b>Karpicke, J. D., &amp; Blunt, J. R. (2011).</b> Retrieval practice produces more learning than elaborative studying with concept mapping. <i>Science, 331</i>(6018), 772&ndash;775.</p>
+      <p><b>Ebbinghaus, H. (1885).</b> <i>Memory: A Contribution to Experimental Psychology.</i></p>
+      <p><b>Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., &amp; Rohrer, D. (2006).</b> Distributed practice in verbal recall tasks. <i>Psychological Bulletin, 132</i>(3), 354&ndash;380.</p>
+      <p><b>Rohrer, D., &amp; Taylor, K. (2007).</b> The shuffling of mathematics problems improves learning. <i>Instructional Science, 35,</i> 481&ndash;498.</p>
+      <p><b>Ericsson, K. A., Krampe, R. T., &amp; Tesch-R&ouml;mer, C. (1993).</b> The role of deliberate practice in the acquisition of expert performance. <i>Psychological Review, 100</i>(3), 363&ndash;406.</p>
+      <p><b>Mueller, P. A., &amp; Oppenheimer, D. M. (2014).</b> The pen is mightier than the keyboard: Advantages of longhand over laptop note taking. <i>Psychological Science, 25</i>(6), 1159&ndash;1168.</p>
+      <p><b>Kornell, N., &amp; Bjork, R. A. (2008).</b> Learning concepts and categories: Is spacing the "enemy of induction"? <i>Psychological Science, 19</i>(6), 585&ndash;592.</p>
+      <p><b>Chi, M. T. H., de Leeuw, N., Chiu, M.-H., &amp; LaVancher, C. (1994).</b> Eliciting self-explanations improves understanding. <i>Cognitive Science, 18</i>(3), 439&ndash;477.</p>
+      <p><b>Paivio, A. (1986).</b> <i>Mental Representations: A Dual Coding Approach.</i> Oxford University Press.</p>
+      <p><b>Mayer, R. E. (2009).</b> <i>Multimedia Learning</i> (2nd ed.). Cambridge University Press.</p>
+      <p><b>Sweller, J. (1988).</b> Cognitive load during problem solving. <i>Cognitive Science, 12</i>(2), 257&ndash;285.</p>
+      <p><b>Bjork, R. A., &amp; Bjork, E. L. (2011).</b> Making things hard on yourself, but in a good way. In <i>Psychology and the Real World.</i></p>
+      <p><b>Brown, P. C., Roediger, H. L., &amp; McDaniel, M. A. (2014).</b> <i>Make It Stick.</i> Harvard University Press.</p>
+    </div>
+  </section>
+
+  <!-- quiz -->
+  <section class="slide">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">Pop Quiz &mdash; yes, on purpose</div>
+    <h2>Retrieve it: <span class="em">no peeking</span> at the slides</h2>
+    <div class="quiz-grid">
+      <div class="qcard">
+        <div class="q"><span class="qn">Q1.</span>Why does rereading <em>feel</em> effective but produce weak learning?</div>
+        <button class="reveal-btn" type="button">Show answer</button>
+        <div class="answer">It builds <b>fluency/familiarity</b> without effortful retrieval. Recognizing text &ne; being able to recall or use it &mdash; the "illusion of fluency."</div>
+      </div>
+      <div class="qcard">
+        <div class="q"><span class="qn">Q2.</span>Repeated study vs. repeated testing &mdash; which wins <em>a week later?</em></div>
+        <button class="reveal-btn" type="button">Show answer</button>
+        <div class="answer"><b>Repeated testing.</b> It looks worse at 5 minutes but produces far better long-term retention (Roediger &amp; Karpicke, 2006).</div>
+      </div>
+      <div class="qcard">
+        <div class="q"><span class="qn">Q3.</span>What is the <em>spacing effect?</em></div>
+        <button class="reveal-btn" type="button">Show answer</button>
+        <div class="answer">Spreading study <b>over time</b> beats cramming it into one block &mdash; same total effort, stronger and longer-lasting memory.</div>
+      </div>
+      <div class="qcard">
+        <div class="q"><span class="qn">Q4.</span>Why does interleaving beat blocked practice even though it feels harder?</div>
+        <button class="reveal-btn" type="button">Show answer</button>
+        <div class="answer">It trains you to <b>pick the right strategy</b> and improves transfer. The extra effort is a <b>desirable difficulty.</b></div>
+      </div>
+      <div class="qcard">
+        <div class="q"><span class="qn">Q5.</span>In the Harvard study, how did <em>feeling</em> of learning relate to <em>actual</em> learning?</div>
+        <button class="reveal-btn" type="button">Show answer</button>
+        <div class="answer">They were <b>anticorrelated</b> &mdash; active learners scored higher but felt they'd learned less (Deslauriers et al., 2019).</div>
+      </div>
+      <div class="qcard">
+        <div class="q"><span class="qn">Q6.</span>Your single best default move when learning something new?</div>
+        <button class="reveal-btn" type="button">Show answer</button>
+        <div class="answer"><b>Close the source and retrieve from memory</b> &mdash; self-test or rebuild it, then check and fill the gaps.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 -->
+  <section class="slide center">
+    <div class="series-ribbon"><span class="dot"></span> Human Learning</div>
+    <div class="kicker">Discussion</div>
+    <h1>Questions &amp; <span class="em">experiments</span></h1>
+    <p class="lead">What's one thing you'll learn differently on your next project?</p>
+    <p class="byline">Thank you &mdash; <b>Danny Portman</b> &middot; Human Learning Series</p>
+  </section>
+
+</div>
+
+<footer class="bar-ui">
+  <div class="brand"><span class="dot"></span> Human Learning &middot; Danny Portman</div>
+  <div class="nav-hint"><span id="counter">1 / 20</span> &nbsp;&middot;&nbsp; &larr; &rarr; to navigate</div>
+</footer>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const progress = document.getElementById('progress');
+  const counter = document.getElementById('counter');
+  let i = 0;
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+  }
+
+  function next() { show(i + 1); }
+  function prev() { show(i - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') { show(0); }
+    else if (e.key === 'End') { show(slides.length - 1); }
+    else if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+
+  let sx = null;
+  document.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; });
+  document.addEventListener('touchend', (e) => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 50) { dx < 0 ? next() : prev(); }
+    sx = null;
+  });
+
+  document.querySelectorAll('.reveal-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const card = btn.closest('.qcard');
+      const revealed = card.classList.toggle('revealed');
+      btn.textContent = revealed ? 'Hide answer' : 'Show answer';
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('a, button')) return;
+    next();
+  });
+
+  show(0);
+</script>
+</body>
+</html>
